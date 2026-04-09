@@ -2,65 +2,53 @@ pipeline {
     agent any
 
     tools {
-        jdk   'Java-21'
+        // Usa el nombre de Maven tal como lo tienes en "Global Tool Configuration"
         maven 'Maven'
-    }
-
-    environment {
-        APP_NAME   = 'examen-tests' // cambia este nombre en cada proyecto
-        MAVEN_OPTS = '-Xmx1024m -XX:MaxMetaspaceSize=512m'
-    }
-
-    options {
-        timeout(time: 30, unit: 'MINUTES')
-        buildDiscarder(logRotator(numToKeepStr: '10'))
+        // También puedes especificar JDK si lo necesitas
+        jdk 'Java21'
     }
 
     stages {
+
         stage('Checkout') {
             steps {
+                // Clona el código desde tu repositorio
                 checkout scm
-                echo "Rama:   ${GIT_BRANCH}"
-                echo "Commit: ${GIT_COMMIT}"
-                sh 'java -version'
-                sh 'mvn -version'
             }
         }
 
         stage('Compilar') {
             steps {
-                sh 'mvn clean compile'
+                // Cambia a la carpeta donde está el pom.xml
+                dir('mi-app') {
+                    sh 'mvn clean compile'
+                }
             }
         }
 
-        stage('Tests') {
+        stage('Test') {
             steps {
-                sh 'mvn test'
-            }
-            post {
-                always {
-                    junit '**/target/surefire-reports/*.xml'
+                dir('mi-app') {
+                    sh 'mvn test'
                 }
             }
         }
 
         stage('Empaquetar') {
             steps {
-                sh 'mvn package -DskipTests'
-                archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
+                dir('mi-app') {
+                    sh 'mvn package'
+                }
             }
         }
     }
 
     post {
         success {
-            echo '✅ Build completado con éxito'
+            echo '✅ Build y empaquetado exitoso'
         }
         failure {
-            echo '❌ Build fallido'
-        }
-        always {
-            cleanWs()
+            echo '❌ Falló la build'
         }
     }
 }
