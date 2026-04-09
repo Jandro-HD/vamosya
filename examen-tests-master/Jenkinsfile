@@ -5,7 +5,7 @@ pipeline {
         // Usa el nombre de Maven tal como lo tienes en "Global Tool Configuration"
         maven 'Maven'
         // También puedes especificar JDK si lo necesitas
-        jdk 'Java21'
+        jdk 'Java-21'
     }
 
     stages {
